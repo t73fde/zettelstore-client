@@ -1,11 +1,16 @@
 <title>Change Log</title>
 
+<a name="3_2"></a>
+<h2>Changes for Version 3.2.0 (pending)</h2>
+
 <a name="3_1"></a>
-<h2>Changes for Version 3.1.0 (pending)</h2>
+<h2>Changes for Version 3.1.0 (2026-11-20)</h2>
   *  Add client call <code>IsReady() bool</code> to check the readiness of the
-     box and index service.
+     box and index service (minor)
   *  Add client call <code>GetSiteInfo()</code> to retrieve some information
-     about the zettelstore instance.
+     about the zettelstore instance (minor)
+  *  Add some methods to <code>meta.Meta</code> (minor)
+  *  Make client more robust against error messages that are too long (minor)
 
 <a name="3_0"></a>
 <h2>Changes for Version 3.0.0 (20260925)</h2>
