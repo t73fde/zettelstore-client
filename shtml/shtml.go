@@ -138,25 +138,25 @@ func Endnotes(env *Environment) *sx.Pair {
 
 	var result sx.ListBuilder
 	result.AddN(
-		SymOL,
-		sx.Nil().Cons(sx.Cons(SymAttrClass, sx.MakeString("zs-endnotes"))),
+		sxhtml.SymOL,
+		sx.Nil().Cons(sx.Cons(sxhtml.SymAttrClass, sx.MakeString("zs-endnotes"))),
 	)
 	for i, fni := range env.endnotes {
 		noteNum := strconv.Itoa(i + 1)
-		attrs := fni.attrs.Cons(sx.Cons(SymAttrClass, sx.MakeString("zs-endnote"))).
-			Cons(sx.Cons(SymAttrValue, sx.MakeString(noteNum))).
-			Cons(sx.Cons(SymAttrID, sx.MakeString("fn:"+fni.noteID))).
-			Cons(sx.Cons(SymAttrRole, sx.MakeString("doc-endnote")))
+		attrs := fni.attrs.Cons(sx.Cons(sxhtml.SymAttrClass, sx.MakeString("zs-endnote"))).
+			Cons(sx.Cons(sxhtml.SymAttrValue, sx.MakeString(noteNum))).
+			Cons(sx.Cons(sxhtml.SymAttrID, sx.MakeString("fn:"+fni.noteID))).
+			Cons(sx.Cons(sxhtml.SymAttrRole, sx.MakeString("doc-endnote")))
 
 		backref := sx.Nil().Cons(sx.MakeString("\u21a9\ufe0e")).
 			Cons(sx.Nil().
-				Cons(sx.Cons(SymAttrClass, sx.MakeString("zs-endnote-backref"))).
-				Cons(sx.Cons(SymAttrHref, sx.MakeString("#fnref:"+fni.noteID))).
-				Cons(sx.Cons(SymAttrRole, sx.MakeString("doc-backlink")))).
-			Cons(SymA)
+				Cons(sx.Cons(sxhtml.SymAttrClass, sx.MakeString("zs-endnote-backref"))).
+				Cons(sx.Cons(sxhtml.SymAttrHref, sx.MakeString("#fnref:"+fni.noteID))).
+				Cons(sx.Cons(sxhtml.SymAttrRole, sx.MakeString("doc-backlink")))).
+			Cons(sxhtml.SymA)
 
 		var li sx.ListBuilder
-		li.AddN(SymLI, attrs)
+		li.AddN(sxhtml.SymLI, attrs)
 		li.ExtendBang(fni.noteHx)
 		li.AddN(sx.MakeString(" "), backref)
 		result.Add(li.List())
@@ -292,14 +292,14 @@ func (ev *Evaluator) evalMetaString(nameObj sx.Object, content string, env *Envi
 
 // EvaluateAttributesMeta returns HTML meta object for an attribute.
 func (ev *Evaluator) EvaluateAttributesMeta(a zsx.Attributes) *sx.Pair {
-	return sx.Nil().Cons(EvaluateAttributes(a)).Cons(SymMeta)
+	return sx.Nil().Cons(EvaluateAttributes(a)).Cons(sxhtml.SymMeta)
 }
 
 func (ev *Evaluator) bindBlocks() {
 	ev.bind(zsx.SymBlock, 0, ev.evalList)
 	ev.bind(zsx.SymPara, 0, func(args sx.Vector, env *Environment) sx.Object {
 		if sl := ev.evalSlice(args, env); sl != nil {
-			return sl.Cons(SymP)
+			return sl.Cons(sxhtml.SymP)
 		}
 		return nil
 	})
@@ -320,7 +320,7 @@ func (ev *Evaluator) bindBlocks() {
 		a := GetAttributes(args[0], env)
 		if headingID, found := a[zsx.SymSpecialID.GetValue()]; found {
 			delete(a, zsx.SymSpecialID.GetValue())
-			a[SymAttrID.GetValue()] = headingID + ev.unique
+			a[sxhtml.SymAttrID.GetValue()] = headingID + ev.unique
 		}
 
 		if result, _ := ev.EvaluateList(args[2:], env); result != nil {
@@ -338,17 +338,17 @@ func (ev *Evaluator) bindBlocks() {
 				result = result.Cons(EvaluateAttributes(zsx.GetAttributes(attrList)))
 			}
 		}
-		return result.Cons(SymHR)
+		return result.Cons(sxhtml.SymHR)
 	})
 
-	ev.bind(zsx.SymListOrdered, 1, ev.makeListFn(SymOL))
-	ev.bind(zsx.SymListUnordered, 1, ev.makeListFn(SymUL))
+	ev.bind(zsx.SymListOrdered, 1, ev.makeListFn(sxhtml.SymOL))
+	ev.bind(zsx.SymListUnordered, 1, ev.makeListFn(sxhtml.SymUL))
 	ev.bind(zsx.SymListQuote, 1, func(args sx.Vector, env *Environment) sx.Object {
 		if len(args) == 1 {
 			return sx.Nil()
 		}
 		var result sx.ListBuilder
-		result.Add(symBLOCKQUOTE)
+		result.Add(sxhtml.SymBLOCKQUOTE)
 		addAttribute(&result, args[0], env)
 		isCompact := isCompactList(args[1:])
 		for _, elem := range args[1:] {
@@ -365,7 +365,7 @@ func (ev *Evaluator) bindBlocks() {
 			return sx.Nil()
 		}
 		var result sx.ListBuilder
-		result.Add(symDL)
+		result.Add(sxhtml.SymDL)
 		addAttribute(&result, args[0], env)
 		for pos := 1; pos < len(args); pos++ {
 			result.Add(ev.Eval(args[pos], env)) // Term
@@ -383,7 +383,7 @@ func (ev *Evaluator) bindBlocks() {
 	})
 	ev.bind(zsx.SymTerm, 1, func(args sx.Vector, env *Environment) sx.Object {
 		var result sx.ListBuilder
-		result.Add(symDT)
+		result.Add(sxhtml.SymDT)
 		addAttribute(&result, args[0], env)
 		for pos := 1; pos < len(args); pos++ {
 			elem := ev.Eval(args[pos], env)
@@ -394,7 +394,7 @@ func (ev *Evaluator) bindBlocks() {
 	ev.bind(zsx.SymDetail, 0, ev.evalList)
 	ev.bind(zsx.SymEntry, 1, func(args sx.Vector, env *Environment) sx.Object {
 		var result sx.ListBuilder
-		result.Add(symDD)
+		result.Add(sxhtml.SymDD)
 		addAttribute(&result, args[0], env)
 		for pos := 1; pos < len(args); pos++ {
 			elem := ev.Eval(args[pos], env)
@@ -406,14 +406,14 @@ func (ev *Evaluator) bindBlocks() {
 	ev.bind(zsx.SymTable, 2, func(args sx.Vector, env *Environment) sx.Object {
 		thead := sx.Nil()
 		if header := getList(args[1], env); !sx.IsNil(header) {
-			thead = sx.Nil().Cons(ev.evalTableRow(symTH, header, env)).Cons(symTHEAD)
+			thead = sx.Nil().Cons(ev.evalTableRow(sxhtml.SymTH, header, env)).Cons(sxhtml.SymTHEAD)
 		}
 
 		var tbody sx.ListBuilder
 		if len(args) > 2 {
-			tbody.Add(symTBODY)
+			tbody.Add(sxhtml.SymTBODY)
 			for _, row := range args[2:] {
-				tbody.Add(ev.evalTableRow(symTD, getList(row, env), env))
+				tbody.Add(ev.evalTableRow(sxhtml.SymTD, getList(row, env), env))
 			}
 		}
 
@@ -427,7 +427,7 @@ func (ev *Evaluator) bindBlocks() {
 		if table == nil {
 			return sx.Nil()
 		}
-		return table.Cons(symTABLE)
+		return table.Cons(sxhtml.SymTABLE)
 	})
 	ev.bind(zsx.SymCell, 1, func(args sx.Vector, env *Environment) sx.Object {
 		tdata := ev.evalSlice(args[1:], env)
@@ -443,9 +443,9 @@ func (ev *Evaluator) bindBlocks() {
 		return tdata
 	})
 
-	ev.bind(zsx.SymRegionBlock, 2, ev.makeRegionFn(SymDIV, true))
-	ev.bind(zsx.SymRegionQuote, 2, ev.makeRegionFn(symBLOCKQUOTE, false))
-	ev.bind(zsx.SymRegionVerse, 2, ev.makeRegionFn(SymDIV, false))
+	ev.bind(zsx.SymRegionBlock, 2, ev.makeRegionFn(sxhtml.SymDIV, true))
+	ev.bind(zsx.SymRegionQuote, 2, ev.makeRegionFn(sxhtml.SymBLOCKQUOTE, false))
+	ev.bind(zsx.SymRegionVerse, 2, ev.makeRegionFn(sxhtml.SymDIV, false))
 
 	ev.bind(zsx.SymVerbatimComment, 1, func(args sx.Vector, env *Environment) sx.Object {
 		if GetAttributes(args[0], env).HasDefault() {
@@ -482,7 +482,7 @@ func (ev *Evaluator) bindBlocks() {
 			if refSym.IsEqualSymbol(zsx.SymRefStateExternal) {
 				a := GetAttributes(args[0], env).Set("src", refValue).AddClass("external")
 				// TODO: if len(args) > 2, add "alt" attr based on args[2:], as in SymEmbed
-				return sx.Nil().Cons(sx.Nil().Cons(EvaluateAttributes(a)).Cons(SymIMG)).Cons(SymP)
+				return sx.Nil().Cons(sx.Nil().Cons(EvaluateAttributes(a)).Cons(sxhtml.SymIMG)).Cons(sxhtml.SymP)
 			}
 			return sx.MakeList(
 				sxhtml.SymInlineComment,
@@ -506,7 +506,7 @@ func (ev *Evaluator) makeListFn(sym *sx.Symbol) EvalFn {
 			for _, elem := range args[1:] {
 				attrs, elements := zsx.GetListItem(elem.(*sx.Pair))
 				var itemLb sx.ListBuilder
-				itemLb.Add(SymLI)
+				itemLb.Add(sxhtml.SymLI)
 				if att := EvaluateAttributes(GetAttributes(attrs, env)); att != nil {
 					itemLb.Add(att)
 				}
@@ -551,7 +551,7 @@ func (ev *Evaluator) evalTableRow(sym *sx.Symbol, row *sx.Pair, env *Environment
 		return nil
 	}
 	var htmlRow sx.ListBuilder
-	htmlRow.Add(symTR)
+	htmlRow.Add(sxhtml.SymTR)
 	_, cells := zsx.GetRow(row)
 	for obj := range cells.Values() {
 		htmlRow.Add(sx.Cons(sym, ev.Eval(obj, env)))
@@ -581,7 +581,7 @@ func (ev *Evaluator) makeRegionFn(sym *sx.Symbol, genericToClass bool) EvalFn {
 		}
 		if len(args) > 2 {
 			if cite, _ := ev.EvaluateList(args[2:], env); cite != nil {
-				result.Add(cite.Cons(symCITE))
+				result.Add(cite.Cons(sxhtml.SymCITE))
 			}
 		}
 		return result.List()
@@ -594,15 +594,15 @@ func evalVerbatim(a zsx.Attributes, s sx.String) sx.Object {
 	if al := EvaluateAttributes(a); al != nil {
 		code = code.Cons(al)
 	}
-	code = code.Cons(symCODE)
-	return sx.Nil().Cons(code).Cons(symPRE)
+	code = code.Cons(sxhtml.SymCODE)
+	return sx.Nil().Cons(code).Cons(sxhtml.SymPRE)
 }
 
 func (ev *Evaluator) bindInlines() {
 	ev.bind(zsx.SymInline, 0, ev.evalList)
 	ev.bind(zsx.SymText, 1, func(args sx.Vector, env *Environment) sx.Object { return getString(args[0], env) })
 	ev.bind(zsx.SymSoft, 0, func(sx.Vector, *Environment) sx.Object { return sx.MakeString(" ") })
-	ev.bind(zsx.SymHard, 0, func(sx.Vector, *Environment) sx.Object { return sx.Nil().Cons(symBR) })
+	ev.bind(zsx.SymHard, 0, func(sx.Vector, *Environment) sx.Object { return sx.Nil().Cons(sxhtml.SymBR) })
 
 	ev.bind(zsx.SymLink, 2, func(args sx.Vector, env *Environment) sx.Object {
 		a := GetAttributes(args[0], env)
@@ -632,7 +632,7 @@ func (ev *Evaluator) bindInlines() {
 		if inline == nil {
 			inline = sx.Nil().Cons(sx.MakeString(refValue))
 		}
-		return inline.Cons(SymSPAN)
+		return inline.Cons(sxhtml.SymSPAN)
 	})
 
 	ev.bind(zsx.SymEmbed, 3, func(args sx.Vector, env *Environment) sx.Object {
@@ -645,7 +645,7 @@ func (ev *Evaluator) bindInlines() {
 				a = a.Set("alt", d)
 			}
 		}
-		return sx.MakeList(SymIMG, EvaluateAttributes(a))
+		return sx.MakeList(sxhtml.SymIMG, EvaluateAttributes(a))
 	})
 	ev.bind(zsx.SymEmbedBLOB, 3, func(args sx.Vector, env *Environment) sx.Object {
 		a, syntax, data := GetAttributes(args[0], env), getString(args[1], env), getString(args[2], env)
@@ -680,7 +680,7 @@ func (ev *Evaluator) bindInlines() {
 		if result == nil {
 			return nil
 		}
-		return result.Cons(SymSPAN)
+		return result.Cons(sxhtml.SymSPAN)
 	})
 	ev.bind(zsx.SymMark, 2, func(args sx.Vector, env *Environment) sx.Object {
 		result := ev.evalSlice(args[2:], env)
@@ -688,12 +688,12 @@ func (ev *Evaluator) bindInlines() {
 			a := GetAttributes(args[0], env)
 			if markID, found := a[zsx.SymSpecialID.GetValue()]; found {
 				delete(a, zsx.SymSpecialID.GetValue())
-				a[SymAttrID.GetValue()] = markID + ev.unique
+				a[sxhtml.SymAttrID.GetValue()] = markID + ev.unique
 			}
-			return result.Cons(EvaluateAttributes(a)).Cons(SymA)
+			return result.Cons(EvaluateAttributes(a)).Cons(sxhtml.SymA)
 		}
 		if result != nil {
-			return result.Cons(SymSPAN)
+			return result.Cons(sxhtml.SymSPAN)
 		}
 		return nil
 	})
@@ -712,23 +712,23 @@ func (ev *Evaluator) bindInlines() {
 		noteID := ev.unique + noteNum
 		env.endnotes = append(env.endnotes, endnoteInfo{
 			noteID: noteID, noteAST: args[1:], noteHx: nil, attrs: attrPlist})
-		hrefAttr := sx.Nil().Cons(sx.Cons(SymAttrRole, sx.MakeString("doc-noteref"))).
-			Cons(sx.Cons(SymAttrHref, sx.MakeString("#fn:"+noteID))).
-			Cons(sx.Cons(SymAttrClass, sx.MakeString("zs-noteref")))
-		href := sx.Nil().Cons(sx.MakeString(noteNum)).Cons(hrefAttr).Cons(SymA)
-		supAttr := sx.Nil().Cons(sx.Cons(SymAttrID, sx.MakeString("fnref:"+noteID)))
-		return sx.Nil().Cons(href).Cons(supAttr).Cons(symSUP)
+		hrefAttr := sx.Nil().Cons(sx.Cons(sxhtml.SymAttrRole, sx.MakeString("doc-noteref"))).
+			Cons(sx.Cons(sxhtml.SymAttrHref, sx.MakeString("#fn:"+noteID))).
+			Cons(sx.Cons(sxhtml.SymAttrClass, sx.MakeString("zs-noteref")))
+		href := sx.Nil().Cons(sx.MakeString(noteNum)).Cons(hrefAttr).Cons(sxhtml.SymA)
+		supAttr := sx.Nil().Cons(sx.Cons(sxhtml.SymAttrID, sx.MakeString("fnref:"+noteID)))
+		return sx.Nil().Cons(href).Cons(supAttr).Cons(sxhtml.SymSUP)
 	})
 
-	ev.bind(zsx.SymFormatDelete, 1, ev.makeFormatFn(symDEL))
-	ev.bind(zsx.SymFormatEmph, 1, ev.makeFormatFn(symEM))
-	ev.bind(zsx.SymFormatInsert, 1, ev.makeFormatFn(symINS))
-	ev.bind(zsx.SymFormatMark, 1, ev.makeFormatFn(symMARK))
+	ev.bind(zsx.SymFormatDelete, 1, ev.makeFormatFn(sxhtml.SymDEL))
+	ev.bind(zsx.SymFormatEmph, 1, ev.makeFormatFn(sxhtml.SymEM))
+	ev.bind(zsx.SymFormatInsert, 1, ev.makeFormatFn(sxhtml.SymINS))
+	ev.bind(zsx.SymFormatMark, 1, ev.makeFormatFn(sxhtml.SymMARK))
 	ev.bind(zsx.SymFormatQuote, 1, ev.evalQuote)
-	ev.bind(zsx.SymFormatSpan, 1, ev.makeFormatFn(SymSPAN))
-	ev.bind(zsx.SymFormatStrong, 1, ev.makeFormatFn(SymSTRONG))
-	ev.bind(zsx.SymFormatSub, 1, ev.makeFormatFn(symSUB))
-	ev.bind(zsx.SymFormatSuper, 1, ev.makeFormatFn(symSUP))
+	ev.bind(zsx.SymFormatSpan, 1, ev.makeFormatFn(sxhtml.SymSPAN))
+	ev.bind(zsx.SymFormatStrong, 1, ev.makeFormatFn(sxhtml.SymSTRONG))
+	ev.bind(zsx.SymFormatSub, 1, ev.makeFormatFn(sxhtml.SymSUB))
+	ev.bind(zsx.SymFormatSuper, 1, ev.makeFormatFn(sxhtml.SymSUP))
 
 	ev.bind(zsx.SymLiteralComment, 1, func(args sx.Vector, env *Environment) sx.Object {
 		if GetAttributes(args[0], env).HasDefault() {
@@ -741,17 +741,17 @@ func (ev *Evaluator) bindInlines() {
 		return sx.Nil()
 	})
 	ev.bind(zsx.SymLiteralInput, 2, func(args sx.Vector, env *Environment) sx.Object {
-		return evalLiteral(args, nil, symKBD, env)
+		return evalLiteral(args, nil, sxhtml.SymKBD, env)
 	})
 	ev.bind(zsx.SymLiteralMath, 2, func(args sx.Vector, env *Environment) sx.Object {
 		a := GetAttributes(args[0], env).AddClass("zs-math")
-		return evalLiteral(args, a, symCODE, env)
+		return evalLiteral(args, a, sxhtml.SymCODE, env)
 	})
 	ev.bind(zsx.SymLiteralOutput, 2, func(args sx.Vector, env *Environment) sx.Object {
-		return evalLiteral(args, nil, symSAMP, env)
+		return evalLiteral(args, nil, sxhtml.SymSAMP, env)
 	})
 	ev.bind(zsx.SymLiteralCode, 2, func(args sx.Vector, env *Environment) sx.Object {
-		return evalLiteral(args, nil, symCODE, env)
+		return evalLiteral(args, nil, sxhtml.SymCODE, env)
 	})
 }
 
@@ -802,7 +802,7 @@ func (ev *Evaluator) evalQuote(args sx.Vector, env *Environment) sx.Object {
 	}
 	if len(a) > 0 {
 		res = res.Cons(EvaluateAttributes(a))
-		return res.Cons(SymSPAN)
+		return res.Cons(sxhtml.SymSPAN)
 	}
 	if res != nil {
 		return res.Cons(sxhtml.SymListSplice)
@@ -850,7 +850,7 @@ func evalBLOB(a zsx.Attributes, description *sx.Pair, syntax, data sx.String) sx
 	case "":
 		return sx.Nil()
 	case meta.ValueSyntaxSVG:
-		return sx.Nil().Cons(sx.Nil().Cons(data).Cons(sxhtml.SymNoEscape)).Cons(SymP)
+		return sx.Nil().Cons(sx.Nil().Cons(data).Cons(sxhtml.SymNoEscape)).Cons(sxhtml.SymP)
 	default:
 		a = a.Add("src", "data:image/"+syntax.GetValue()+";base64,"+data.GetValue())
 		var sb strings.Builder
@@ -858,7 +858,7 @@ func evalBLOB(a zsx.Attributes, description *sx.Pair, syntax, data sx.String) sx
 		if d := sb.String(); d != "" {
 			a = a.Add("alt", d)
 		}
-		return sx.Nil().Cons(sx.Nil().Cons(EvaluateAttributes(a)).Cons(SymIMG)).Cons(SymP)
+		return sx.Nil().Cons(sx.Nil().Cons(EvaluateAttributes(a)).Cons(sxhtml.SymIMG)).Cons(sxhtml.SymP)
 	}
 }
 
@@ -954,9 +954,9 @@ func (ev *Evaluator) evalLink(a zsx.Attributes, refValue string, inline sx.Vecto
 		result = sx.Nil().Cons(sx.MakeString(refValue))
 	}
 	if ev.noLinks {
-		return result.Cons(SymSPAN)
+		return result.Cons(sxhtml.SymSPAN)
 	}
-	return result.Cons(EvaluateAttributes(a)).Cons(SymA)
+	return result.Cons(EvaluateAttributes(a)).Cons(sxhtml.SymA)
 }
 
 func getString(val sx.Object, env *Environment) sx.String {
