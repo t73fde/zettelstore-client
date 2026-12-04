@@ -5,6 +5,8 @@
 
 <a name="3_1"></a>
 <h2>Changes for Version 3.1.0 (2026-11-20)</h2>
+  *  v3.1.1 (2026-12-04) Enforce metadata parser to allow only non-empty values
+     for metadata of type "word" (bug)
   *  Add client call <code>IsReady() bool</code> to check the readiness of the
      box and index service (minor)
   *  Add client call <code>GetSiteInfo()</code> to retrieve some information

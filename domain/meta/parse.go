@@ -148,7 +148,9 @@ func addToMeta(m *Meta, key string, val Value) {
 	case TypeTagSet:
 		addSet(m, key, v.ToLower(), func(s string) bool { return s[0] == '#' && len(s) > 1 })
 	case TypeWord:
-		m.Set(key, v.ToLower())
+		if v != "" {
+			m.Set(key, v.ToLower())
+		}
 	case TypeID:
 		if _, err := id.Parse(string(v)); err == nil {
 			m.Set(key, v)

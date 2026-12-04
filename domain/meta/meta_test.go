@@ -146,13 +146,18 @@ func TestSyntax(t *testing.T) {
 		t.Errorf("Syntax is not %q, but %q", "", got)
 	}
 	addToMeta(m, KeySyntax, "MarkDown")
-	const exp = "markdown"
-	if got, ok := m.Get(KeySyntax); !ok || got != exp {
-		t.Errorf("Syntax is not %q, but %q", exp, got)
+	const expMD = "markdown"
+	if got, ok := m.Get(KeySyntax); !ok || got != expMD {
+		t.Errorf("Syntax is not %q, but %q", expMD, got)
 	}
 	addToMeta(m, KeySyntax, " ")
-	if got, _ := m.Get(KeySyntax); got != "" {
-		t.Errorf("Syntax is not %q, but %q", "", got)
+	if got, _ := m.Get(KeySyntax); got != expMD {
+		t.Errorf("Syntax is not %q, but %q", expMD, got)
+	}
+	addToMeta(m, KeySyntax, "gemtext")
+	const expGT = "gemtext"
+	if got, ok := m.Get(KeySyntax); !ok || got != expGT {
+		t.Errorf("Syntax is not %q, but %q", expGT, got)
 	}
 }
 
