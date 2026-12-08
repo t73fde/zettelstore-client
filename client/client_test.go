@@ -42,6 +42,16 @@ func TestGetProtectedZettel(t *testing.T) {
 	}
 }
 
+func TestEmptyGetReferences(t *testing.T) {
+	c := getClient()
+	urls, err := c.GetReferences(context.Background(), id.ZidLicense, webapi.PartZettel)
+	if err != nil {
+		t.Error(err)
+	} else if len(urls) > 0 {
+		t.Error(urls)
+	}
+}
+
 func TestGetSzZettel(t *testing.T) {
 	c := getClient()
 	value, err := c.GetEvaluatedSz(context.Background(), id.ZidDefaultHome, webapi.PartContent)
