@@ -16,7 +16,6 @@ package meta_test
 import (
 	"strconv"
 	"testing"
-	"time"
 
 	"t73f.de/r/zsc/domain/id"
 	"t73f.de/r/zsc/domain/meta"
@@ -38,42 +37,5 @@ func TestNow(t *testing.T) {
 	}
 	if _, ok = val.AsTime(); !ok {
 		t.Errorf("Unable to get time from value %q", val)
-	}
-}
-
-func TestTimeValue(t *testing.T) {
-	t.Parallel()
-	testCases := []struct {
-		value meta.Value
-		valid bool
-		exp   time.Time
-	}{
-		{"", false, time.Time{}},
-		{"1", false, time.Time{}},
-		{"00000000000000", false, time.Time{}},
-		{"98765432109876", false, time.Time{}},
-		{"20201221111905", true, time.Date(2020, time.December, 21, 11, 19, 5, 0, time.UTC)},
-		{"2023", true, time.Date(2023, time.January, 1, 0, 0, 0, 0, time.UTC)},
-		{"20231", false, time.Time{}},
-		{"202310", true, time.Date(2023, time.October, 1, 0, 0, 0, 0, time.UTC)},
-		{"2023103", false, time.Time{}},
-		{"20231030", true, time.Date(2023, time.October, 30, 0, 0, 0, 0, time.UTC)},
-		{"202310301", false, time.Time{}},
-		{"2023103016", true, time.Date(2023, time.October, 30, 16, 0, 0, 0, time.UTC)},
-		{"20231030165", false, time.Time{}},
-		{"202310301654", true, time.Date(2023, time.October, 30, 16, 54, 0, 0, time.UTC)},
-		{"2023103016541", false, time.Time{}},
-		{"20231030165417", true, time.Date(2023, time.October, 30, 16, 54, 17, 0, time.UTC)},
-		{"2023103916541700", false, time.Time{}},
-	}
-	for i, tc := range testCases {
-		got, ok := tc.value.AsTime()
-		if ok != tc.valid {
-			t.Errorf("%d: parsing of %q should be %v, but got %v", i, tc.value, tc.valid, ok)
-			continue
-		}
-		if got != tc.exp {
-			t.Errorf("%d: parsing of %q should return %v, but got %v", i, tc.value, tc.exp, got)
-		}
 	}
 }

@@ -204,7 +204,12 @@ func (zid Zid) toByteArray(result *[LengthZid]byte) {
 // IsValid determines if zettel id is a valid one, e.g. consists of max. 14 digits.
 func (zid Zid) IsValid() bool { return 0 < zid && zid <= maxZid }
 
-// TimestampLayout to transform a date into a Zid and into other internal dates.
+// TimestampLayout is the layout of a timestamp value, as well as a typical
+// ZID value.
+//
+// Every prefix of even length greate 3 is a valid layout as well, since all
+// components end at an even position. Code that parses shorter timestamps
+// depends on this; a layout with separators would break it.
 const TimestampLayout = "20060102150405"
 
 // New returns a new zettel id based on the current time.
