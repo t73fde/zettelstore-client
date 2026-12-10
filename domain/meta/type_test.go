@@ -35,7 +35,7 @@ func TestNow(t *testing.T) {
 	if _, err := strconv.ParseInt(string(val), 10, 64); err != nil {
 		t.Errorf("Unable to parse %q as an int64: %v", val, err)
 	}
-	if _, ok = val.AsTime(); !ok {
+	if !val.IsTimestamp() {
 		t.Errorf("Unable to get time from value %q", val)
 	}
 }

@@ -161,7 +161,7 @@ func addToMeta(m *Meta, key string, val Value) {
 			return err == nil
 		})
 	case TypeTimestamp:
-		if _, ok := v.AsTime(); ok {
+		if v.IsTimestamp() {
 			m.Set(key, v)
 		}
 	default:
