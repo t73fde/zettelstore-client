@@ -38,13 +38,16 @@ type Parser struct {
 
 	scanReference    func(string) *sx.Pair // Builds a reference node from a given string reference
 	isSpaceReference func([]byte) bool     // Returns true, if src starts with a reference that allows white space
+
+	allowHTML bool // allow HTML code as verbatim block zettel.
 }
 
 // Initialize the parser with the input stream and a reference scanner.
-func (cp *Parser) Initialize(inp *input.Input) {
+func (cp *Parser) Initialize(inp *input.Input, allowHTML bool) {
 	cp.inp = inp
 	cp.scanReference = sz.ScanReference
 	cp.isSpaceReference = withQueryPrefix
+	cp.allowHTML = allowHTML
 }
 
 // Parse tries to parse the input as a block element.

@@ -24,12 +24,17 @@ import (
 
 // ---- Some plain text syntaxes
 
-// ParsePlainBlocks parses the block as plain text with the given syntax.
-func ParsePlainBlocks(inp *input.Input, syntax string) *sx.Pair {
-	sym := zsx.SymVerbatimCode
-	if syntax == meta.ValueSyntaxHTML {
-		sym = zsx.SymVerbatimHTML
-	}
+// ParsePlainBlock parses the block as verbatim plain text with the given syntax.
+func ParsePlainBlock(inp *input.Input, syntax string) *sx.Pair {
+	return parseVerbatimBlock(inp, syntax, zsx.SymVerbatimCode)
+}
+
+// ParseHTMLBlock parses the block as verbatim HTML text.
+func ParseHTMLBlock(inp *input.Input) *sx.Pair {
+	return parseVerbatimBlock(inp, meta.ValueSyntaxHTML, zsx.SymVerbatimHTML)
+}
+
+func parseVerbatimBlock(inp *input.Input, syntax string, sym *sx.Symbol) *sx.Pair {
 	return zsx.MakeBlock(zsx.MakeVerbatim(
 		sym,
 		sx.MakeList(sx.Cons(sx.MakeString(""), sx.MakeString(syntax))),

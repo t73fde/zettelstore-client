@@ -25,7 +25,7 @@ func FuzzParseBlocks(f *testing.F) {
 		t.Parallel()
 		inp := input.NewInput(src)
 		var parser zmk.Parser
-		parser.Initialize(inp)
+		parser.Initialize(inp, true)
 		_ = parser.Parse()
 	})
 }
