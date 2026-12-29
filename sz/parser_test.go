@@ -20,7 +20,7 @@ import (
 	"t73f.de/r/zsx/input"
 )
 
-func TestParsePlani(t *testing.T) {
+func TestParseVerbatim(t *testing.T) {
 	testcases := []struct {
 		src       string
 		syntax    string
@@ -34,8 +34,14 @@ func TestParsePlani(t *testing.T) {
 	for i, tc := range testcases {
 		t.Run(tc.syntax+":"+tc.src, func(t *testing.T) {
 			inp := input.NewInput([]byte(tc.src))
-			if got := sz.ParsePlainBlocks(inp, tc.syntax).String(); tc.expBlocks != got {
-				t.Errorf("%d: %q/%v\nexpected: %q\ngot     : %q", i, tc.src, tc.syntax, tc.expBlocks, got)
+			if tc.syntax == "html" {
+				if got := sz.ParseHTMLBlock(inp).String(); tc.expBlocks != got {
+					t.Errorf("%d: %q/%v\nexpected: %q\ngot     : %q", i, tc.src, tc.syntax, tc.expBlocks, got)
+				}
+			} else {
+				if got := sz.ParsePlainBlock(inp, tc.syntax).String(); tc.expBlocks != got {
+					t.Errorf("%d: %q/%v\nexpected: %q\ngot     : %q", i, tc.src, tc.syntax, tc.expBlocks, got)
+				}
 			}
 		})
 	}
