@@ -15,8 +15,10 @@ package zmk
 
 import (
 	"fmt"
+	"strings"
 
 	"t73f.de/r/sx"
+	"t73f.de/r/zsc/domain/meta"
 	"t73f.de/r/zsx"
 	"t73f.de/r/zsx/input"
 )
@@ -57,7 +59,7 @@ func (cp *Parser) parseBlock0(lastPara *sx.Pair) (res *sx.Pair, cont bool) {
 			bn, success = cp.parseColon()
 		case '@', '`', runeModGrave, '%', '~', '$':
 			cp.clearStacked()
-			bn, success = parseVerbatim(inp)
+			bn, success = parseVerbatim(inp, cp.allowHTML)
 		case '"', '<':
 			cp.clearStacked()
 			bn, success = cp.parseRegion()
@@ -197,7 +199,7 @@ func countDelim(inp *input.Input, delim rune) int {
 }
 
 // parseVerbatim parses a verbatim block.
-func parseVerbatim(inp *input.Input) (*sx.Pair, bool) {
+func parseVerbatim(inp *input.Input, allowHTML bool) (*sx.Pair, bool) {
 	fch := inp.Ch
 	cnt := countDelim(inp, fch)
 	if cnt < 3 {
@@ -211,7 +213,7 @@ func parseVerbatim(inp *input.Input) (*sx.Pair, bool) {
 	var sym *sx.Symbol
 	switch fch {
 	case '@':
-		sym = zsx.SymVerbatimZettel
+		sym = getZettelSymbol(attrs, allowHTML)
 	case '`', runeModGrave:
 		sym = zsx.SymVerbatimCode
 	case '%':
@@ -243,6 +245,20 @@ func parseVerbatim(inp *input.Input) (*sx.Pair, bool) {
 		}
 		content = append(content, inp.Src[posL:inp.Pos]...)
 	}
+}
+
+func getZettelSymbol(attrs *sx.Pair, allowHTML bool) *sx.Symbol {
+	if p := attrs.Assoc(sx.MakeString("")); p != nil {
+		if s, isString := sx.GetString(p.Cdr()); isString {
+			if strings.ToLower(s.GetValue()) == meta.ValueSyntaxHTML {
+				if allowHTML {
+					return zsx.SymVerbatimHTML
+				}
+				return zsx.SymVerbatimCode
+			}
+		}
+	}
+	return zsx.SymVerbatimZettel
 }
 
 // parseRegion parses a block region.
