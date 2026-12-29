@@ -56,7 +56,6 @@ const (
 	ZidConfigService        = Zid(14)
 	ZidAuthService          = Zid(15)
 	ZidBoxService           = Zid(20)
-	ZidIndexService         = Zid(22)
 	ZidWebService           = Zid(80)
 	ZidMetadataKey          = Zid(90)
 	ZidParser               = Zid(92)
